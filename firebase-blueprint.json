@@ -1,0 +1,195 @@
+{
+  "entities": {
+    "CafeConfig": {
+      "title": "CafeConfig",
+      "description": "Global storefront configuration including station hourly rates, arcade coin pack rates, board game fee, UPI payment details, custom QR images, Google Maps Review URL, and future cafe menu flag.",
+      "type": "object",
+      "properties": {
+        "cafeName": { "type": "string", "description": "Display name of the gaming cafe" },
+        "ps5HourlyRate": { "type": "integer", "description": "Hourly rate in INR for PlayStation 5 stations" },
+        "pcHourlyRate": { "type": "integer", "description": "Hourly rate in INR for Gaming PC station" },
+        "racingHourlyRate": { "type": "integer", "description": "Hourly rate in INR for Logitech G29 Racing Simulator" },
+        "vrHourlyRate": { "type": "integer", "description": "Hourly rate in INR for Meta Quest 3 VR Headsets" },
+        "tekkenCoinPackPrice": { "type": "integer", "description": "Price in INR for one Tekken 3 arcade coin pack (default 10)" },
+        "tekkenCoinsPerPack": { "type": "integer", "description": "Number of coins per Tekken 3 pack (default 4)" },
+        "boardGamePrice": { "type": "integer", "description": "Price in INR per Carrom/Ludo Lose-to-Pay match (default 20)" },
+        "upiId": { "type": "string", "description": "Merchant UPI VPA for direct deep link payments" },
+        "upiPayeeName": { "type": "string", "description": "Merchant payee display name for UPI deep links" },
+        "gpayQrBase64": { "type": "string", "description": "Optional compressed JPEG Base64 string of custom GPay QR code" },
+        "paytmQrBase64": { "type": "string", "description": "Optional compressed JPEG Base64 string of custom Paytm QR code" },
+        "googleMapsReviewUrl": { "type": "string", "description": "Google Maps URL for customer ratings and reviews" },
+        "cafeMenuEnabled": { "type": "boolean", "description": "Feature flag for future Cafe / Food Menu module" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp of last update via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "cafeName",
+        "ps5HourlyRate",
+        "pcHourlyRate",
+        "racingHourlyRate",
+        "vrHourlyRate",
+        "tekkenCoinPackPrice",
+        "tekkenCoinsPerPack",
+        "boardGamePrice",
+        "upiId",
+        "upiPayeeName",
+        "gpayQrBase64",
+        "paytmQrBase64",
+        "googleMapsReviewUrl",
+        "cafeMenuEnabled",
+        "updatedAt"
+      ]
+    },
+    "GamingStation": {
+      "title": "GamingStation",
+      "description": "Real-time hardware unit status and active session countdown timer (no customer PII stored).",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "description": "Short unit code e.g. PS5-1, PC-1, G29-1, VR-1" },
+        "name": { "type": "string", "description": "Human readable station title" },
+        "category": { "type": "string", "enum": ["PS5", "PC", "RACING", "VR"], "description": "Station hardware category" },
+        "specs": { "type": "string", "description": "Hardware specifications summary" },
+        "status": { "type": "string", "enum": ["AVAILABLE", "OCCUPIED", "MAINTENANCE"], "description": "Live operational status" },
+        "hourlyRate": { "type": "integer", "description": "Current hourly rate in INR" },
+        "sessionEndEpochMs": { "type": "integer", "description": "Epoch milliseconds when current session timer expires (0 if idle)" },
+        "activeBookingId": { "type": "string", "description": "Associated active booking ID or empty string" },
+        "displayOrder": { "type": "integer", "description": "Sort index for display ordering" },
+        "publicCatalog": { "type": "boolean", "description": "Always true for query-enforced public station listing" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "code",
+        "name",
+        "category",
+        "specs",
+        "status",
+        "hourlyRate",
+        "sessionEndEpochMs",
+        "activeBookingId",
+        "displayOrder",
+        "publicCatalog",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer slot booking, arcade coin pack purchase, or board game match booking with UPI payment verification state.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated customer UID" },
+        "customerName": { "type": "string", "description": "Customer display name" },
+        "customerEmail": { "type": "string", "description": "Customer Gmail address (PII restricted to owner and admin)" },
+        "stationId": { "type": "string", "description": "Target station or activity identifier" },
+        "stationCode": { "type": "string", "description": "Station or activity display code" },
+        "category": { "type": "string", "enum": ["PS5", "PC", "RACING", "VR", "ARCADE", "BOARD_GAME"], "description": "Booking category" },
+        "slotLabel": { "type": "string", "description": "Human readable time slot or pack description" },
+        "durationHours": { "type": "integer", "description": "Duration in hours (0 for coin packs or board games)" },
+        "quantity": { "type": "integer", "description": "Number of units, hours, packs, or matches" },
+        "amountInr": { "type": "integer", "description": "Total amount payable in INR" },
+        "paymentMethod": { "type": "string", "enum": ["GPAY", "PAYTM", "LOSE_TO_PAY", "CASH"], "description": "Selected payment rail" },
+        "utrReference": { "type": "string", "description": "UPI UTR transaction reference submitted by customer or admin" },
+        "paymentStatus": { "type": "string", "enum": ["PENDING", "SUBMITTED", "VERIFIED", "REJECTED"], "description": "Payment verification workflow state" },
+        "bookingStatus": { "type": "string", "enum": ["PENDING", "ACTIVE", "COMPLETED", "CANCELLED"], "description": "Booking lifecycle state" },
+        "reviewPrompted": { "type": "boolean", "description": "Whether Google Maps review modal was shown after completion" },
+        "sessionEndEpochMs": { "type": "integer", "description": "Epoch milliseconds for active session countdown (0 if not started)" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable creation server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last modification server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "userId",
+        "customerName",
+        "customerEmail",
+        "stationId",
+        "stationCode",
+        "category",
+        "slotLabel",
+        "durationHours",
+        "quantity",
+        "amountInr",
+        "paymentMethod",
+        "utrReference",
+        "paymentStatus",
+        "bookingStatus",
+        "reviewPrompted",
+        "sessionEndEpochMs",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ActivityLog": {
+      "title": "ActivityLog",
+      "description": "Walk-in Tekken 3 arcade coin pack sales and Carrom/Ludo Lose-to-Pay match revenue entries logged by admin.",
+      "type": "object",
+      "properties": {
+        "loggedByUid": { "type": "string", "description": "Admin UID who logged the entry" },
+        "category": { "type": "string", "enum": ["ARCADE", "BOARD_GAME", "PS5", "PC", "RACING", "VR"], "description": "Revenue category" },
+        "itemLabel": { "type": "string", "description": "Description of coins or match logged" },
+        "quantity": { "type": "integer", "description": "Number of coins or matches" },
+        "amountInr": { "type": "integer", "description": "Collected amount in INR" },
+        "paymentMethod": { "type": "string", "enum": ["CASH", "GPAY", "PAYTM", "LOSE_TO_PAY"], "description": "Payment method" },
+        "note": { "type": "string", "description": "Optional note" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": [
+        "loggedByUid",
+        "category",
+        "itemLabel",
+        "quantity",
+        "amountInr",
+        "paymentMethod",
+        "note",
+        "createdAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile isolated strictly per user.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Authenticated user UID" },
+        "displayName": { "type": "string", "description": "Customer display name" },
+        "email": { "type": "string", "description": "Customer Gmail address" },
+        "photoUrl": { "type": "string", "description": "Optional Google profile photo URL" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Immutable creation server timestamp via FieldValue.serverTimestamp()" },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Last update server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["userId", "displayName", "email", "createdAt", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Delegated admin user registry managed exclusively by the bootstrapped cafe owner.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "description": "Admin Gmail address" },
+        "label": { "type": "string", "description": "Staff label or role title" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp via FieldValue.serverTimestamp()" }
+      },
+      "required": ["email", "label", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/cafe_config/{configId}": {
+      "schema": { "$ref": "#/entities/CafeConfig" },
+      "description": "Singleton cafe settings document at /cafe_config/main"
+    },
+    "/stations/{stationId}": {
+      "schema": { "$ref": "#/entities/GamingStation" },
+      "description": "Real-time station inventory and live countdown timers"
+    },
+    "/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer bookings and UPI payment verification records"
+    },
+    "/activity_logs/{logId}": {
+      "schema": { "$ref": "#/entities/ActivityLog" },
+      "description": "Admin-logged walk-in Tekken 3 coin sales and Carrom/Ludo match revenue"
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile records"
+    },
+    "/admins/{adminUid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Authorized admin UIDs managed by the cafe owner"
+    }
+  }
+}
